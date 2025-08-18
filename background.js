@@ -229,6 +229,17 @@ async function enforceSingleTab(tabId, url) {
   }
 }
 
+// Immediately rebuild the domainMap on every cold start
+(async () => {
+  console.log('🛠️ SW cold start – rebuilding tab mappings…');
+  try {
+    await rebuildAndEnforceAll();
+    console.log('✅ Rebuild complete');
+  } catch (e) {
+    console.error('❌ Error during rebuild:', e);
+  }
+})();
+
 // Event handlers
 
 // 1) Early: catch brand-new tabs (pendingUrl captures opener->IE mode transitions)
