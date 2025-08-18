@@ -1,5 +1,21 @@
 // background.js (MV3 service worker) — IE mode–aware
 
+self.addEventListener('activate', event => {
+  // Turn off nav-preload so no orphaned promise ever fires
+  event.waitUntil(
+    (async () => {
+      if (self.registration.navigationPreload) {
+        try {
+          await self.registration.navigationPreload.disable();
+          console.log('❌ Navigation preload disabled');
+        } catch (e) {
+          console.warn('Could not disable nav-preload', e);
+        }
+      }
+    })()
+  );
+});
+
 // SETTINGS
 const DEFAULT_SETTINGS = {
   enforceLevel: 'subdomain', // 'subdomain' or 'domain'
@@ -275,6 +291,7 @@ chrome.tabs.onRemoved.addListener(async (tabId) => {
     }
   }
 });
+
 
 // Optional: on startup, scan and enforce policy to remove duplicates
 async function rebuildAndEnforceAll() {
